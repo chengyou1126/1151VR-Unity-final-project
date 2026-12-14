@@ -261,7 +261,7 @@ public class UIManager : MonoBehaviour
         // How to Play
         howToPanel = UIFactory.Panel(Root, "HowToPlay", new Color(0.02f, 0.03f, 0.05f, 0.95f)).gameObject;
         UIFactory.Stretch(howToPanel.GetComponent<RectTransform>());
-        var ht = UIFactory.Label(howToPanel.transform, "Title", "FlashFire 手把操作", 58, Color.white, TextAnchor.MiddleCenter);
+        var ht = UIFactory.Label(howToPanel.transform, "Title", "藍芽手把操作", 58, Color.white, TextAnchor.MiddleCenter);
         UIFactory.Place(ht.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -56), new Vector2(1400, 84), new Vector2(0.5f, 1f));
         AddInstructionImage(howToPanel.transform, "Controller", new Vector2(0, -130), new Vector2(1720, 600));
         var kb = UIFactory.Label(howToPanel.transform, "Keyboard",
@@ -291,8 +291,11 @@ public class UIManager : MonoBehaviour
         storyPanel = panel.gameObject;
         AddInstructionImage(panel.transform, "Story", new Vector2(0, -110), new Vector2(1720, 600));
         bool next = false;
-        var button = UIFactory.MakeButton(panel.transform, "Continue", "查看操作圖　｜　" + GameInput.ConfirmLabel, () => next = true, 32, 600, 76);
-        UIFactory.Place(button.GetComponent<RectTransform>(), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 100), new Vector2(600, 76));
+        string confirmLabel = GameInput.ConfirmLabel.Replace("／", " / ");
+        var button = UIFactory.MakeButton(panel.transform, "Continue", "查看操作圖\n" + confirmLabel,
+            () => next = true, fontSize: 32, width: 600, height: 120);
+        var buttonRect = button.GetComponent<RectTransform>();
+        UIFactory.Place(buttonRect, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 100), buttonRect.sizeDelta);
         Focus(button.gameObject);
         while (!next && panel != null) yield return null;
         if (panel != null) Destroy(panel.gameObject);

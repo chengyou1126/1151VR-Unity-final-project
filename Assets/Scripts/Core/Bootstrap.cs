@@ -17,5 +17,8 @@ public static class Bootstrap
         go.AddComponent<AudioManager>();
         go.AddComponent<UIManager>();
         go.AddComponent<ControllerManager>();
+#if UNITY_ANDROID && !UNITY_EDITOR
+        go.AddComponent<CardboardSession>();
+#endif
     }
 }

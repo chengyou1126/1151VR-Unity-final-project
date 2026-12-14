@@ -12,6 +12,9 @@ public static class GameInput
 
     // Player
     public static InputAction Move, Look, Sprint, Jump, Crouch, Interact, OpenMission, OpenPhoto, Pause;
+#if UNITY_ANDROID && !UNITY_EDITOR
+    public static InputAction Recenter;
+#endif
     // UI
     public static InputAction UINavigate, UISubmit, UICancel, UIPoint, UIScroll, UIZoomIn, UIZoomOut, UIScrollTarget;
     // Puzzle
@@ -73,6 +76,10 @@ public static class GameInput
         Pause = p.AddAction("Pause", InputActionType.Button);
         Pause.AddBinding("<Gamepad>/start");
         Pause.AddBinding("<Keyboard>/escape");
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Recenter = p.AddAction("Recenter", InputActionType.Button, "<Gamepad>/rightStickPress");
+#endif
 
         // ── UI ──
         var u = a.AddActionMap("UI");

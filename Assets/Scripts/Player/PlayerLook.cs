@@ -9,6 +9,9 @@ public class PlayerLook : MonoBehaviour
     public float maxPitch = 80f;
 
     float pitch;
+#if UNITY_ANDROID && !UNITY_EDITOR
+    bool snapHeld;
+#endif
 
     void Update()
     {
@@ -16,6 +19,19 @@ public class PlayerLook : MonoBehaviour
 
         var look = GameInput.Look;
         Vector2 v = look.ReadValue<Vector2>();
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (CardboardSession.Active)
+        {
+            // The phone controls head pose. A short stick turn changes the body heading.
+            if (Mathf.Abs(v.x) < 0.35f) snapHeld = false;
+            if (!snapHeld && Mathf.Abs(v.x) >= 0.7f)
+            {
+                transform.Rotate(0f, 30f * Mathf.Sign(v.x), 0f);
+                snapHeld = true;
+            }
+            return;
+        }
+#endif
         bool mouse = look.activeControl != null && look.activeControl.device is Mouse;
 
         Vector2 d;
@@ -39,6 +55,9 @@ public class PlayerLook : MonoBehaviour
     {
         transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         pitch = 0f;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (CardboardSession.Active) return;
+#endif
         if (cameraRoot != null) cameraRoot.localEulerAngles = Vector3.zero;
     }
 }

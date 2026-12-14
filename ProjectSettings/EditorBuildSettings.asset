@@ -14,5 +14,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/PastLab.unity
     guid: d13278c92bb82374c9e81ffe7126599e
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: dd4b4ab749f96994f90cbff0b18d6273, type: 2}
   m_UseUCBPForAssetBundles: 0

@@ -104,7 +104,16 @@ public class PlayerMovement : MonoBehaviour
         // ── 水平移動 ──
         IsSprinting = sprintHeld && !IsCrouching && input.sqrMagnitude > 0.01f;
         float speed = IsCrouching ? crouchSpeed : (IsSprinting ? sprintSpeed : walkSpeed);
-        Vector3 target = (transform.right * input.x + transform.forward * input.y) * speed;
+        Vector3 forward = transform.forward;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (CardboardSession.Active && cam != null)
+        {
+            Vector3 heading = Vector3.ProjectOnPlane(cam.forward, Vector3.up);
+            if (heading.sqrMagnitude >= 0.001f) forward = heading.normalized;
+        }
+#endif
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        Vector3 target = (right * input.x + forward * input.y) * speed;
         velocity = Vector3.Lerp(velocity, target, 1f - Mathf.Exp(-acceleration * Time.deltaTime));
 
         // ── 跳躍 / 重力 ──

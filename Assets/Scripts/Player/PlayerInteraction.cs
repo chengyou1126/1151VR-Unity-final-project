@@ -34,7 +34,11 @@ public class PlayerInteraction : MonoBehaviour
 
         UIManager.Instance.SetPrompt(current != null ? "[" + GameInput.InteractLabel + "] " + text : null);
 
-        if (current != null && GameInput.Interact.WasPressedThisFrame())
+        bool interact = GameInput.Interact.WasPressedThisFrame();
+#if UNITY_ANDROID && !UNITY_EDITOR
+        interact |= CardboardSession.TriggerPressed;
+#endif
+        if (current != null && interact)
             current.Interact();
     }
 }

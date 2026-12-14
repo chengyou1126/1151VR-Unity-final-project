@@ -17,6 +17,9 @@ public static class UIFactory
     {
         get
         {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (_font == null) _font = Resources.Load<Font>("Fonts/NotoSansCJKtc-Regular");
+#endif
             if (_font == null)
                 _font = Font.CreateDynamicFontFromOSFont(
                     new[] { "Microsoft JhengHei UI", "Microsoft JhengHei", "Microsoft YaHei UI", "PingFang TC", "Noto Sans CJK TC", "Arial" }, 32);
@@ -28,9 +31,13 @@ public static class UIFactory
     {
         get
         {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            return Font;
+#else
             if (_mono == null)
                 _mono = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Courier New", "Menlo", "Lucida Console" }, 24);
             return _mono;
+#endif
         }
     }
 
