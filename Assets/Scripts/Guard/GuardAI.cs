@@ -23,7 +23,23 @@ public class GuardAI : MonoBehaviour
     [Tooltip("true = 一開始就追逐（第四關）")]
     public bool startInChase;
     bool waitingForRoom;
-    public bool CanCatch => !waitingForRoom;
+    float frozenUntil;
+    bool frozen;
+    public bool CanCatch => !waitingForRoom && !frozen;
+
+    CapsuleCollider bodyCollider;
+    public bool WithinShield(Vector3 center)
+    {
+        Vector3 point = bodyCollider != null ? bodyCollider.ClosestPoint(center) : transform.position;
+        return (point - center).sqrMagnitude <= 1f;
+    }
+
+    public void Freeze(float seconds)
+    {
+        frozen = true;
+        frozenUntil = Time.time + seconds;
+        if (agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
+    }
     public float chaseStartDelay = 3f;
 
     [Header("感知")]
@@ -47,6 +63,7 @@ public class GuardAI : MonoBehaviour
 
     void Awake()
     {
+        bodyCollider = GetComponent<CapsuleCollider>();
         agent = GetComponent<NavMeshAgent>();
         agent.enabled = false;
         startPosition = transform.position;
@@ -61,6 +78,12 @@ public class GuardAI : MonoBehaviour
 
     void Update()
     {
+        if (frozen)
+        {
+            if (Time.time < frozenUntil) return;
+            frozen = false;
+            if (agent.enabled && agent.isOnNavMesh) agent.isStopped = false;
+        }
         if (!initialized) { TryInit(); return; }
         if (GameManager.Instance.State != GameState.Playing) return;
 

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 public enum GameState { MainMenu, Playing, Paused, GameOver, GameClear }
-public enum LifeLossReason { Caught, WrongAnswer }
+public enum LifeLossReason { Caught, WrongAnswer, Blast }
 
 /// <summary>Gameplay=玩家可操作；UI=選單/介面；Puzzle=照片拼圖；Locked=過場動畫（無輸入，時間照常）</summary>
 public enum InputMode { Gameplay, UI, Puzzle, Locked }
@@ -12,7 +12,8 @@ public enum InputMode { Gameplay, UI, Puzzle, Locked }
 public class RunData
 {
     public bool returningToGuide;
-    public int lives = GameManager.MaxLives;
+    public int lives = GameManager.StartingLives;
+    public bool doubleNextCatch;
     public int stage = 1;                         // 1~4
     public bool[] photoPieces = new bool[4];      // 第一關用 [0..1]，第二關用 [0..3]
     public bool photoPuzzleSolved;        // 第一關：兩半拼好 / 第二關：四塊碎片已對齊（照片之門開啟）
@@ -29,7 +30,8 @@ public class RunData
 
 public class GameManager : MonoBehaviour
 {
-    public const int MaxLives = 5;
+    public const int StartingLives = 5;
+    public const int MaxLives = StartingLives + 1;
 
     public static GameManager Instance { get; private set; }
 
@@ -117,13 +119,20 @@ public class GameManager : MonoBehaviour
 
     // ───────────── 生命系統 ─────────────
 
-    /// <returns>true=仍有生命；false=生命歸零（已觸發 Game Over）</returns>
+    public void GainLife()
+    {
+        Data.lives = Mathf.Min(MaxLives, Data.lives + 1);
+        OnLivesChanged?.Invoke(Data.lives);
+    }
+
     public bool LoseLife(LifeLossReason reason)
     {
         if (State != GameState.Playing) return Data.lives > 0;
         if (Data.lives <= 0) return false;
 
-        Data.lives = Mathf.Max(0, Data.lives - 1);
+        int loss = reason == LifeLossReason.Caught && Data.doubleNextCatch ? 2 : 1;
+        if (reason == LifeLossReason.Caught) Data.doubleNextCatch = false;
+        Data.lives = Mathf.Max(0, Data.lives - loss);
         OnLivesChanged?.Invoke(Data.lives);
         OnLifeLost?.Invoke(reason);
 
@@ -140,6 +149,13 @@ public class GameManager : MonoBehaviour
         SetState(GameState.GameOver);
         SetMode(InputMode.UI);
         AudioManager.Play(Sfx.GameOver);
+        StartCoroutine(ReturnAfterGameOver());
+    }
+
+    System.Collections.IEnumerator ReturnAfterGameOver()
+    {
+        yield return new WaitForSecondsRealtime(3f);
+        if (State == GameState.GameOver) ReturnToMainMenu();
     }
 
     public void TriggerGameClear()

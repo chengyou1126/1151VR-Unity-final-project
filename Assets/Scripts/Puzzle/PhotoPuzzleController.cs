@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 照片拼圖介面（手把操作）：
 ///   方向鍵 / 左類比搖桿：移動游標　　A：選取 / 與游標處的碎片交換
-///   LB / RB：逆時針 / 順時針旋轉　　B：取消選取（沒有選取時 = 關閉介面）
+///   R1 / L1：逆時針 / 順時針旋轉　　B：取消選取（沒有選取時 = 關閉介面）
 /// 進入時切換到 Puzzle Input Action Map，所以 RB 不會同時觸發角色奔跑。
 /// </summary>
 public class PhotoPuzzleController : MonoBehaviour
@@ -51,7 +51,7 @@ public class PhotoPuzzleController : MonoBehaviour
         UIFactory.Place(pvLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560, 300), new Vector2(300, 40));
 
         hint = UIFactory.Label(root.transform, "Hint", "", 30, new Color(0.85f, 0.9f, 1f), TextAnchor.MiddleCenter);
-        UIFactory.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 90), new Vector2(1700, 120));
+        UIFactory.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 90), new Vector2(1700, 150));
 
         root.SetActive(false);
     }
@@ -133,7 +133,7 @@ public class PhotoPuzzleController : MonoBehaviour
             else if (i == cursor) bc = Color.white;
             border[i].color = bc;
         }
-        hint.text = "方向鍵 / 左搖桿：移動　　" + GameInput.ConfirmLabel + "：選取 / 交換　　LB / RB：旋轉　　" + GameInput.CancelLabel + "：取消 / 關閉\n"
+        hint.text = "手把　左搖桿或十字鍵移動　下方藍鍵／M2 選取或交換　R1 左轉、L1 右轉　右方紅鍵／M1 取消或關閉\n鍵盤　方向鍵移動　Enter 選取或交換　Q 左轉、E 右轉　Backspace 取消或關閉\n"
                   + (selected >= 0 ? "再選一格就會和它交換位置" : "把碎片排回正確的位置，並轉到正確的方向");
     }
 

@@ -90,7 +90,7 @@ public class LevelManager : MonoBehaviour
 
         AudioManager.Play(Sfx.Caught);
         ui.Flash(new Color(1f, 0.05f, 0.05f, 0.6f), 0.9f);
-        ui.Toast("被守衛抓到了！ 生命 -1", 2.2f);
+        ui.Toast(gm.Data.doubleNextCatch ? "厄運生效！被守衛抓到，生命 -2" : "被守衛抓到了！生命 -1", 2.2f);
 
         bool alive = gm.LoseLife(LifeLossReason.Caught);
         if (!alive) { caughtBusy = false; yield break; } // Game Over 由 GameManager 處理

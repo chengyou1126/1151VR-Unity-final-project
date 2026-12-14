@@ -8,8 +8,18 @@ public class GuideNPC : MonoBehaviour, IInteractable
 
     public string GetInteractionText() { return "與 Guide 對話"; }
 
+    public void FacePlayer()
+    {
+        var player = PlayerCheckpoint.Instance;
+        if (player == null) return;
+        Vector3 direction = player.transform.position - transform.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(direction);
+    }
+
     public void Interact()
     {
+        FacePlayer();
         UIManager.Instance.Say(speakerName, hintLines);
     }
 }

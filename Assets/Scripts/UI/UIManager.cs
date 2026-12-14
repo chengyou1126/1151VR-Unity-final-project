@@ -28,9 +28,10 @@ public class UIManager : MonoBehaviour
     GameObject mainMenuPanel, howToPanel, pausePanel, gameOverPanel, clearPanel, controllerPanel,
                missionPanel, photoPanel, dialoguePanel;
     Text controllerText, clearLivesText, missionPanelText, photoPanelText, speakerText, dialogueText, dialogueHint;
-    Button mainStartButton, pauseResumeButton, gameOverRestartButton, clearMenuButton, controllerButton,
+    Button mainStartButton, pauseResumeButton, clearMenuButton, controllerButton,
            howToBackButton, photoPuzzleButton;
     Action howToOnClose;
+    GameObject storyPanel;
 
     string mission = "";
     Coroutine toastCo, flashCo, dialogueCo;
@@ -77,6 +78,11 @@ public class UIManager : MonoBehaviour
         go.AddComponent<EventSystem>();
         var module = go.AddComponent<InputSystemUIInputModule>();
         module.AssignDefaultActions();
+        // 選單按鈕也使用遊戲內的確認與導覽配置，斷線提示可獨立於目前的遊戲輸入模式操作。
+        var menuActions = Instantiate(GameInput.Asset).FindActionMap("UI", true);
+        module.move = UnityEngine.InputSystem.InputActionReference.Create(menuActions.FindAction("Navigate", true));
+        module.submit = UnityEngine.InputSystem.InputActionReference.Create(menuActions.FindAction("Submit", true));
+        module.cancel = UnityEngine.InputSystem.InputActionReference.Create(menuActions.FindAction("Cancel", true));
     }
 
     void BuildCanvas()
@@ -134,7 +140,7 @@ public class UIManager : MonoBehaviour
         // 互動提示
         promptBg = UIFactory.Panel(hudRoot.transform, "PromptBg", new Color(0, 0, 0, 0.55f));
         promptBg.raycastTarget = false;
-        UIFactory.Place(promptBg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 150), new Vector2(760, 70));
+        UIFactory.Place(promptBg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 150), new Vector2(1150, 80));
         promptText = UIFactory.Label(promptBg.transform, "PromptText", "", 36, Color.white, TextAnchor.MiddleCenter);
         UIFactory.Stretch(promptText.rectTransform);
         promptBg.gameObject.SetActive(false);
@@ -166,7 +172,7 @@ public class UIManager : MonoBehaviour
         UIFactory.Place(dialogueText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(36, -80), new Vector2(1428, 185), new Vector2(0, 1));
 
         dialogueHint = UIFactory.Label(dialoguePanel.transform, "Hint", "", 28, new Color(0.7f, 0.8f, 0.9f), TextAnchor.LowerRight);
-        UIFactory.Place(dialogueHint.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-30, 14), new Vector2(400, 40), new Vector2(1, 0));
+        UIFactory.Place(dialogueHint.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-30, 14), new Vector2(750, 40), new Vector2(1, 0));
 
         dialoguePanel.SetActive(false);
     }
@@ -204,7 +210,7 @@ public class UIManager : MonoBehaviour
         // 主選單
         mainMenuPanel = MakeMenu("MainMenu", "感染日  D-DAY", "阻止實驗室事故，拯救世界", out col);
         mainStartButton = UIFactory.MakeButton(col, "Start", "Start Game", () => { AudioManager.Play(Sfx.Click); mainMenuPanel.SetActive(false); GameManager.Instance.StartNewGame(); });
-        UIFactory.MakeButton(col, "HowTo", "How to Play", () => { AudioManager.Play(Sfx.Click); ShowControlsHelp(null); });
+        UIFactory.MakeButton(col, "HowTo", "操作說明", () => { AudioManager.Play(Sfx.Click); ShowControlsHelp(null); });
         UIFactory.MakeButton(col, "Quit", "Quit Game", () =>
         {
 #if UNITY_EDITOR
@@ -213,19 +219,21 @@ public class UIManager : MonoBehaviour
             Application.Quit();
 #endif
         });
-        var mmHint = UIFactory.Label(mainMenuPanel.transform, "Hint", "左類比搖桿 / 方向鍵：選擇　　A：確認", 30, new Color(0.7f, 0.8f, 0.9f), TextAnchor.MiddleCenter);
+        var mmHint = UIFactory.Label(mainMenuPanel.transform, "Hint", "左搖桿或方向鍵選擇　　藍鍵（下）／M2 或 Enter 確認", 30, new Color(0.7f, 0.8f, 0.9f), TextAnchor.MiddleCenter);
         UIFactory.Place(mmHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 80), new Vector2(1400, 50));
 
         // 暫停
-        pausePanel = MakeMenu("Pause", "PAUSED", "遊戲暫停", out col);
+        pausePanel = MakeMenu("Pause", "PAUSED", "左搖桿或方向鍵選擇　　藍鍵（下）／M2 或 Enter 確認", out col);
         pauseResumeButton = UIFactory.MakeButton(col, "Resume", "Resume", () => GameManager.Instance.Resume());
+        UIFactory.MakeButton(col, "Controls", "操作說明", () => ShowControlsHelp(null));
         UIFactory.MakeButton(col, "Menu", "Main Menu", () => { pausePanel.SetActive(false); GameManager.Instance.ReturnToMainMenu(); });
 
         // Game Over
-        gameOverPanel = MakeMenu("GameOver", "GAME OVER", "生命值已歸零", out col);
-        gameOverRestartButton = UIFactory.MakeButton(col, "Restart", "Restart Game", () => { gameOverPanel.SetActive(false); GameManager.Instance.StartNewGame(); });
-        UIFactory.MakeButton(col, "Menu", "Main Menu", () => { gameOverPanel.SetActive(false); GameManager.Instance.ReturnToMainMenu(); });
-        gameOverPanel.GetComponent<Image>().color = new Color(0.12f, 0.01f, 0.01f, 0.93f);
+        gameOverPanel = UIFactory.Panel(Canvas.transform, "GameOver", Color.black).gameObject;
+        UIFactory.Stretch(gameOverPanel.GetComponent<RectTransform>());
+        var overTitle = UIFactory.Label(gameOverPanel.transform, "Title", "GameOver", 104, Color.white, TextAnchor.MiddleCenter);
+        UIFactory.Stretch(overTitle.rectTransform);
+        gameOverPanel.SetActive(false);
 
         // Game Clear
         clearPanel = UIFactory.Panel(Root, "GameClear", new Color(0.025f, 0.055f, 0.09f, 0.91f)).gameObject;
@@ -253,26 +261,41 @@ public class UIManager : MonoBehaviour
         // How to Play
         howToPanel = UIFactory.Panel(Root, "HowToPlay", new Color(0.02f, 0.03f, 0.05f, 0.95f)).gameObject;
         UIFactory.Stretch(howToPanel.GetComponent<RectTransform>());
-        var ht = UIFactory.Label(howToPanel.transform, "Title", "How to Play  操作說明", 64, Color.white, TextAnchor.MiddleCenter);
+        var ht = UIFactory.Label(howToPanel.transform, "Title", "FlashFire 手把操作", 58, Color.white, TextAnchor.MiddleCenter);
         UIFactory.Place(ht.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -56), new Vector2(1400, 84), new Vector2(0.5f, 1f));
-        string[] keys = { "左類比搖桿", "右類比搖桿", "RB", "LB", "B", "A", "X", "Y", "Start", "方向鍵 / 左搖桿" };
-        string[] actions = { "移動", "視角", "奔跑（按住）", "跳躍", "蹲下（按住）；介面中 = 返回", "互動 / 確認", "任務資訊", "照片收集", "暫停", "切換選項" };
-        var top = new Vector2(0.5f, 1f);
-        for (int i = 0; i < keys.Length; i++)
-        {
-            float y = -194f - 56f * i;
-            var key = UIFactory.Label(howToPanel.transform, "Key" + i, keys[i], 34, UIFactory.Cyan, TextAnchor.MiddleRight);
-            UIFactory.Place(key.rectTransform, top, top, new Vector2(-40, y), new Vector2(520, 54), new Vector2(1f, 0.5f));
-            var action = UIFactory.Label(howToPanel.transform, "Action" + i, actions[i], 34, Color.white, TextAnchor.MiddleLeft);
-            UIFactory.Place(action.rectTransform, top, top, new Vector2(40, y), new Vector2(700, 54), new Vector2(0f, 0.5f));
-        }
+        AddInstructionImage(howToPanel.transform, "Controller", new Vector2(0, -130), new Vector2(1720, 600));
         var kb = UIFactory.Label(howToPanel.transform, "Keyboard",
-            "鍵盤滑鼠：WASD 移動 · 滑鼠視角 · Shift 奔跑 · Space 跳躍 · Ctrl/C 蹲下\nE 互動 · Enter 確認 · Backspace 返回 · M 任務 · Tab 照片 · Esc 暫停",
+            "手把：左搖桿移動、右搖桿看四周。下方藍鍵／M2 確認，右方紅鍵／M1 返回（背鍵需先設定）。\n鍵盤滑鼠：WASD 移動 · 滑鼠視角 · Shift 奔跑 · Space 跳躍 · Ctrl/C 蹲下\nE 互動 · Enter 確認 · Backspace 返回 · M 任務 · Tab 照片 · Esc 暫停",
             26, new Color(0.7f, 0.8f, 0.9f), TextAnchor.MiddleCenter);
         UIFactory.Place(kb.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 225), new Vector2(1600, 124), new Vector2(0.5f, 0.5f));
         howToBackButton = UIFactory.MakeButton(howToPanel.transform, "Back", "OK", CloseHowTo, 34, 360f, 76f);
         UIFactory.Place(howToBackButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 64), new Vector2(360, 76));
         howToPanel.SetActive(false);
+    }
+
+    void AddInstructionImage(Transform parent, string asset, Vector2 position, Vector2 size)
+    {
+        var image = UIFactory.NewRect(asset, parent).gameObject.AddComponent<RawImage>();
+        image.texture = Resources.Load<Texture2D>("Instructions/" + asset);
+        image.raycastTarget = false;
+        var top = new Vector2(.5f, 1f);
+        UIFactory.Place(image.rectTransform, top, top, position, size, top);
+    }
+
+    public IEnumerator ShowStory()
+    {
+        var gm = GameManager.Instance;
+        gm.SetMode(InputMode.UI);
+        var panel = UIFactory.Panel(Root, "Story", new Color(.025f, .045f, .07f, 1f));
+        UIFactory.Stretch(panel.rectTransform);
+        storyPanel = panel.gameObject;
+        AddInstructionImage(panel.transform, "Story", new Vector2(0, -110), new Vector2(1720, 600));
+        bool next = false;
+        var button = UIFactory.MakeButton(panel.transform, "Continue", "查看操作圖　｜　" + GameInput.ConfirmLabel, () => next = true, 32, 600, 76);
+        UIFactory.Place(button.GetComponent<RectTransform>(), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 100), new Vector2(600, 76));
+        Focus(button.gameObject);
+        while (!next && panel != null) yield return null;
+        if (panel != null) Destroy(panel.gameObject);
     }
 
     void BuildInfoPanels()
@@ -328,7 +351,7 @@ public class UIManager : MonoBehaviour
         if (GameInput.Pause.WasPressedThisFrame())
         {
             if (gm.State == GameState.Playing && gm.Mode == InputMode.Gameplay) gm.Pause();
-            else if (gm.State == GameState.Paused && !controllerPanel.activeSelf) gm.Resume();
+            else if (gm.State == GameState.Paused && !controllerPanel.activeSelf && !howToPanel.activeSelf) gm.Resume();
         }
 
         if (gm.State == GameState.Playing && gm.Mode == InputMode.Gameplay && !SceneLoader.IsLoading)
@@ -358,7 +381,10 @@ public class UIManager : MonoBehaviour
         else if (s == GameState.GameOver)
         {
             CloseAllInfo();
-            Focus(gameOverRestartButton.gameObject);
+            if (Assembly.IsOpen) Assembly.Close();
+            ClearSelection();
+            SetHudVisible(false);
+            gameOverPanel.transform.SetAsLastSibling();
         }
         else if (s == GameState.GameClear)
         {
@@ -373,6 +399,7 @@ public class UIManager : MonoBehaviour
 
     void CloseAllInfo()
     {
+        RemoveStoryPanel();
         missionPanel.SetActive(false);
         photoPanel.SetActive(false);
         dialoguePanel.SetActive(false);
@@ -436,8 +463,15 @@ public class UIManager : MonoBehaviour
     }
 
     /// <summary>換場景時清掉殘留的暫時性畫面（閃紅/閃綠、對話框、提示、Toast）。</summary>
+    void RemoveStoryPanel()
+    {
+        if (storyPanel != null) Destroy(storyPanel);
+        storyPanel = null;
+    }
+
     public void ResetTransient()
     {
+        RemoveStoryPanel();
         if (flashCo != null) { StopCoroutine(flashCo); flashCo = null; }
         if (toastCo != null) { StopCoroutine(toastCo); toastCo = null; }
         if (dialogueCo != null) { StopCoroutine(dialogueCo); dialogueCo = null; }
@@ -509,7 +543,7 @@ public class UIManager : MonoBehaviour
 
         foreach (var line in lines)
         {
-            dialogueHint.text = "";
+            dialogueHint.text = "[" + GameInput.ConfirmLabel + "] 顯示整句";
             float shown = 0f;
             while (shown < line.Length)
             {
@@ -555,6 +589,7 @@ public class UIManager : MonoBehaviour
         ClearSelection();
         var gm = GameManager.Instance;
         if (gm.State == GameState.MainMenu) Focus(mainStartButton.gameObject);
+        else if (gm.State == GameState.Paused) Focus(pauseResumeButton.gameObject);
         else if (gm.State == GameState.Playing) gm.SetMode(InputMode.Gameplay);
         var cb = howToOnClose;
         howToOnClose = null;
@@ -626,8 +661,8 @@ public class UIManager : MonoBehaviour
         controllerPanel.transform.SetAsLastSibling();
         fadeImg.transform.SetAsLastSibling();
         controllerPanel.transform.Find("Title").GetComponent<Text>().text = reconnected ? "Controller Reconnected" : "Controller Disconnected";
-        controllerText.text = reconnected ? "手把已重新連線" : "請重新連接藍牙手把";
-        UIFactory.SetButtonLabel(controllerButton, reconnected ? "Continue" : "Continue Without Controller");
+        controllerText.text = reconnected ? "手把已重新連線，按藍鍵（下）／M2 繼續" : "重新連接手把後按下方藍鍵／M2 繼續，也可按 Enter 使用鍵盤繼續";
+        UIFactory.SetButtonLabel(controllerButton, reconnected ? "繼續" : "使用鍵盤繼續");
         if (EventSystem.current != null) selectionBeforeOverlay = EventSystem.current.currentSelectedGameObject;
         Focus(controllerButton.gameObject);
     }

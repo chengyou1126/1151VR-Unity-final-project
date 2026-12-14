@@ -34,6 +34,7 @@ public class PastLabController : MonoBehaviour
         room.insideZone.zoneActive = false;
         foreach (var a in stage4Alarms) a.SetRunning(false);
 
+        var fate = gameObject.AddComponent<FateDeck>();
         var pm = PhotoPuzzleManager.Instance;
         var d = gm.Data;
 
@@ -77,7 +78,7 @@ public class PastLabController : MonoBehaviour
         escapeZone.OnPlayerEnter += () => { if (stage4Started && !ending) ReturnToGuide(); };
 
         yield return lm.BeginLevel(true, Color.white);
-        ui.Toast("你回到了事故發生之前的實驗室。小心守衛。", 4f);
+        fate.Announce("機會與命運\n小心守衛！前三次拾取照片碎片時，各會抽出一張命運牌。", 4f);
     }
 
     void UpdateMission(PhotoPuzzleManager pm, RunData d)
@@ -159,6 +160,20 @@ public class PastLabController : MonoBehaviour
 
     // ───────────── 第四關：逃脫 ─────────────
 
+    // 玩家可能跳過門外的觸發區，或從邊緣斜向離開；以密室平面範圍補判離場。
+    void LateUpdate()
+    {
+        if (!stage3Started || stage4Started || !room.exitZone.zoneActive) return;
+        var gm = GameManager.Instance;
+        var player = PlayerCheckpoint.Instance;
+        if (player == null || gm.State != GameState.Playing || gm.Mode != InputMode.Gameplay) return;
+
+        Vector3 local = room.transform.InverseTransformPoint(player.transform.position);
+        if (local.z < room.footprintMin.z || local.z > room.footprintMax.z ||
+            local.x < room.footprintMin.x || local.x > room.footprintMax.x)
+            BeginStage4();
+    }
+
     /// <summary>玩家走出密室門外：自毀解除了，但三名守衛開始追捕。</summary>
     public void BeginStage4()
     {
@@ -194,7 +209,7 @@ public class PastLabController : MonoBehaviour
 
         escapeZone.zoneActive = true;
         AudioManager.Play(Sfx.Alarm);
-        ui.Toast("自毀程序已解除——但守衛開始追捕你！按住 RB 奔跑！", 4.5f);
+        ui.Toast("自毀程序已解除——但守衛開始追捕你！按住 L2、L1 或鍵盤 Shift 奔跑！", 4.5f);
     }
 
     void ReturnToGuide()

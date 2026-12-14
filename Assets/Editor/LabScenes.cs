@@ -244,7 +244,7 @@ public static partial class SceneBuilder
         gn.hintLines = new[]
         {
             "另外半張照片應該在西邊那間大廳——有很多圓柱槽的地方，找找看發光的東西。",
-            "靠近照片後瞄準它，按 E 拾取（手把按 A）。兩半收齊後會自動進入拼接。"
+            "靠近照片後瞄準它，按鍵盤 E 或手把 藍鍵（下）／M2拾取。兩半收齊後會自動進入拼接。"
         };
 
         // 燈光：紅色警示燈 + 壞掉的日光燈
@@ -267,6 +267,7 @@ public static partial class SceneBuilder
         ctrl.restoredFinish = AssetDatabase.LoadAssetAtPath<Material>(finishes + "Lab_Past.mat");
         level.AddComponent<PhotoPuzzleManager>();
 
+        LabCeiling(env.transform, CeilModern);
         Report("ModernLab");
         SaveScene(sc, "ModernLab");
     }
@@ -669,6 +670,7 @@ public static partial class SceneBuilder
         // 房間平常關閉（門在關閉位置，這樣執行時 SecretDoor 記到的是關門的位置）
         rr.body.SetActive(false);
 
+        LabCeiling(env.transform, CeilPast, raisedFrameHall: true);
         Report("PastLab");
         Debug.Log("[D-Day] ViewFinder 解：站在 " + plan.viewer + " 面向 yaw=" + plan.yaw + "；距離 " + string.Join("/", plan.dist.Select(d => d.ToString("F1"))) + " m；隱藏密室入口 " + RoomEntrance);
         SaveScene(sc, "PastLab");

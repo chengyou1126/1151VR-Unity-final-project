@@ -36,14 +36,9 @@ public class ModernLabController : MonoBehaviour
 
         yield return lm.BeginLevel(giveControl: false);
 
-        // Guide 開場白
-        yield return ui.SayRoutine("Guide", new[]
-        {
-            "你終於醒了。實驗室發生了爆炸，危險的病毒已經洩漏出去。",
-            "唯一的辦法，是利用這張照片的力量回到爆炸之前，查出事故的原因。",
-            "但你手上只有半張照片。另一半應該還留在這間實驗室裡，找到它。",
-            "找到之後把兩半拼起來，就能穿越時空。我會在這裡等你。"
-        });
+        guide.FacePlayer();
+        yield return ui.ShowStory();
+        if (gm.State != GameState.Playing) yield break;
 
         // 操作教學
         bool helpClosed = false;
@@ -97,6 +92,7 @@ public class ModernLabController : MonoBehaviour
         light.transform.rotation = Quaternion.Euler(40f, face.eulerAngles.y + 180f, 0f);
 
         yield return ui.FadeRoutine(0f, 1f, Color.white);
+        guide.FacePlayer();
         yield return ui.SayRoutine(guide.speakerName, new[]
         {
             "你回來了！你聽，警報停了。實驗室裡的每個人都平安。",

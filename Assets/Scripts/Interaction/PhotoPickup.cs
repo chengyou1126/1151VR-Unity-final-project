@@ -28,6 +28,7 @@ public class PhotoPickup : MonoBehaviour, IInteractable
         if (Collected) return;
         AudioManager.Play(Sfx.Pickup);
         PhotoPuzzleManager.Instance.Collect(pieceId);
+        if (FateDeck.Current != null) FateDeck.Current.Draw(PlayerCheckpoint.Instance.transform.position);
         gameObject.SetActive(false);
     }
 }

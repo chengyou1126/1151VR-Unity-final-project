@@ -180,7 +180,18 @@
                 {
                     "name": "",
                     "id": "7daf7be1-e7dd-4984-8ef4-c5b66922f4f1",
-                    "path": "<Gamepad>/rightShoulder",
+                    "path": "<Gamepad>/leftShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Sprint",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "522137ca-3d17-4753-8c34-57064282ee62",
+                    "path": "<Gamepad>/leftTrigger",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -202,7 +213,7 @@
                 {
                     "name": "",
                     "id": "c6edf31d-80db-44dc-8658-9834f8600c15",
-                    "path": "<Gamepad>/leftShoulder",
+                    "path": "<Gamepad>/rightShoulder",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -225,6 +236,17 @@
                     "name": "",
                     "id": "174167e9-b360-4014-ae77-9ad02e46afd2",
                     "path": "<Gamepad>/buttonEast",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Crouch",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "8a10b240-c727-4f1e-aac2-e9722a09472a",
+                    "path": "<Gamepad>/rightTrigger",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -645,7 +667,7 @@
                 {
                     "name": "",
                     "id": "c0d37b5a-e99c-41dd-ad0f-425a305e005c",
-                    "path": "<Gamepad>/leftShoulder",
+                    "path": "<Gamepad>/rightShoulder",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -667,7 +689,7 @@
                 {
                     "name": "",
                     "id": "db5bd5fd-57a5-4133-ad34-b08a95c38ed8",
-                    "path": "<Gamepad>/rightShoulder",
+                    "path": "<Gamepad>/leftShoulder",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -907,7 +929,7 @@
                 {
                     "name": "",
                     "id": "8f403a0a-30bb-4ccb-a167-e20084f47f3f",
-                    "path": "<Gamepad>/leftShoulder",
+                    "path": "<Gamepad>/rightShoulder",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -929,7 +951,7 @@
                 {
                     "name": "",
                     "id": "eb8dd023-217f-481d-87cb-b960f973fa80",
-                    "path": "<Gamepad>/rightShoulder",
+                    "path": "<Gamepad>/leftShoulder",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

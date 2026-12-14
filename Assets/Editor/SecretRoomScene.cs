@@ -83,6 +83,7 @@ public static partial class SceneBuilder
 
         // 天花板磚（user 提供的 office_ceiling_tiles）
         var ceil = Empty("CeilingTiles", vis.transform);
+        Box("CeilingBacking", ceil.transform, new Vector3(0f, 5.035f, 5.25f), new Vector3(10.5f, 1.95f, 10.5f), WallSecret);
         for (float x = -hw + 0.55f; x < hw; x += 1.09f)
             for (float z = 0.3f; z < RoomD; z += 0.59f)
                 Piece("M_CeilingTile", ceil.transform, new Vector3(x, RoomH - 0.02f, z));

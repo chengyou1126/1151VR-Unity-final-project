@@ -265,9 +265,39 @@ public static partial class SceneBuilder
         Box("Floor", p, new Vector3((x0 + x1) / 2f, -0.1f, (z0 + z1) / 2f), new Vector3(x1 - x0, 0.2f, z1 - z0), m);
     }
 
-    static void Ceiling(Transform p, float x0, float z0, float x1, float z1, Material m)
+    static void LabCeiling(Transform parent, Material material, bool raisedFrameHall = false)
     {
-        Box("Ceiling", p, new Vector3((x0 + x1) / 2f, WallH + 0.1f, (z0 + z1) / 2f), new Vector3(x1 - x0, 0.2f, z1 - z0), m);
+        // Keep the lift and upper walkways clear. The west wing walls end at 6 m.
+        Box("Ceiling", parent, new Vector3(37f, 8.58f, 26.5f), new Vector3(75f, 0.2f, 54f), material);
+        if (raisedFrameHall)
+        {
+            // The outer roof forms the frame hall ceiling. These four sections join it to the existing walls.
+            Box("FrameHallSouthWall", parent, new Vector3(8.45f, 7.24f, 10f), new Vector3(17.9f, 2.52f, 21f), WallPast);
+            Box("FrameHallNorthWall", parent, new Vector3(8.45f, 7.24f, 48.7f), new Vector3(17.9f, 2.52f, 9.6f), WallPast);
+            Box("FrameHallWestWall", parent, new Vector3(0.05f, 7.24f, 32.2f), new Vector3(1.1f, 2.52f, 23.4f), WallPast);
+            Box("FrameHallEastWall", parent, new Vector3(17.3f, 7.24f, 32.2f), new Vector3(0.2f, 2.52f, 23.4f), WallPast);
+        }
+        else
+        {
+            Box("Ceiling", parent, new Vector3(8.45f, 7.24f, 26.5f), new Vector3(17.9f, 2.48f, 54f), material);
+        }
+        // Fill above the six-meter lobby walls, leaving headroom around the lift.
+        Box("Ceiling", parent, new Vector3(34.45f, 7.235f, 29.25f), new Vector3(34.1f, 2.49f, 10.5f), material);
+        Box("Ceiling", parent, new Vector3(34.45f, 7.235f, 48.75f), new Vector3(34.1f, 2.49f, 10.5f), material);
+        Box("Ceiling", parent, new Vector3(21.95f, 7.235f, 39f), new Vector3(9.1f, 2.49f, 9f), material);
+        Box("Ceiling", parent, new Vector3(42f, 7.235f, 39f), new Vector3(19f, 2.49f, 9f), material);
+        Box("Ceiling", parent, new Vector3(46.2f, 8.235f, 11.75f), new Vector3(57.6f, 0.49f, 24.5f), material);
+        // Follow the stair rake, then close the lower tank bays and door heads.
+        Box("Ceiling", parent, new Vector3(18.08f, 6.995f, 12.38f), new Vector3(1.4f, 2.01f, 3.04f), material);
+        Box("Ceiling", parent, new Vector3(20.976745f, 7.09487f, 12.38f), new Vector3(5.078723f, 0.24f, 3.04f), material, true, new Vector3(0f, 0f, 23.711124f));
+        Box("Ceiling", parent, new Vector3(35.43f, 5.74f, 29.63f), new Vector3(14.96f, 0.54f, 5.28f), material);
+        Box("Ceiling", parent, new Vector3(35.43f, 5.74f, 48.71f), new Vector3(14.96f, 0.54f, 5.28f), material);
+        Box("Ceiling", parent, new Vector3(12.97f, 5.52f, 15.78f), new Vector3(2.18f, 1f, 0.34f), material);
+        Box("Ceiling", parent, new Vector3(51.75f, 5.75f, 39.03f), new Vector3(0.66f, 0.52f, 4.2f), material);
+        Box("OuterWallWest", parent, new Vector3(-0.46f, 4.15f, 26.5f), new Vector3(0.08f, 9f, 54f), material);
+        Box("OuterWallEast", parent, new Vector3(74.46f, 4.15f, 26.5f), new Vector3(0.08f, 9f, 54f), material);
+        Box("OuterWallNorth", parent, new Vector3(37f, 4.15f, -0.46f), new Vector3(75f, 9f, 0.08f), material);
+        Box("OuterWallSouth", parent, new Vector3(37f, 4.15f, 53.46f), new Vector3(75f, 9f, 0.08f), material);
     }
 
     /// <summary>軸向對齊的牆。gaps：x=開口中心、y=開口寬度；開口上方會補門楣。</summary>
@@ -576,7 +606,11 @@ public static partial class SceneBuilder
 
         var env = Empty("Environment", null);
         Box("Floor", env.transform, new Vector3(0, -0.1f, 6), new Vector3(24, 0.2f, 30), FloorModern);
+        Box("Ceiling", env.transform, new Vector3(0, 5.1f, 6), new Vector3(24, 0.2f, 30), CeilModern);
         Box("BackWall", env.transform, new Vector3(0, 2.5f, 16), new Vector3(24, 5, 0.4f), WallModern);
+        Box("LeftWall", env.transform, new Vector3(-11.9f, 2.5f, 3.5f), new Vector3(0.2f, 5f, 25.2f), WallModern);
+        Box("RightWall", env.transform, new Vector3(11.9f, 2.5f, 3.5f), new Vector3(0.2f, 5f, 25.2f), WallModern);
+        Box("FrontWall", env.transform, new Vector3(0f, 2.5f, -8.9f), new Vector3(24f, 5f, 0.2f), WallModern);
         for (int i = -2; i <= 2; i++)
             Box("Pillar" + i, env.transform, new Vector3(i * 5f, 2.5f, 12), new Vector3(0.8f, 5f, 0.8f), Metal, false);
         var rng = new System.Random(3);

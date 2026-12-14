@@ -143,8 +143,12 @@ public static class SmokeTest
         // 開場對話結束後操作教學，這裡直接跳過：把介面關掉、交還控制
         yield return Seconds(3f);
         Shot("01_modernlab_intro_dialogue");
-        UIManager.Instance.StopAllCoroutines(); UIManager.Instance.ResetTransient();
-        GM.SetMode(InputMode.Gameplay);
+        var story = UIManager.Instance.Root.Find("Story/Continue");
+        Check(story != null, "illustrated story opens");
+        if (story != null) story.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+        yield return Until(() => UIManager.Instance.Root.Find("HowToPlay").gameObject.activeSelf, 5, "illustrated controls open");
+        UIManager.Instance.Root.Find("HowToPlay/Back").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+        yield return Until(() => GM.Mode == InputMode.Gameplay, 5, "onboarding gives control to player");
         UIManager.Instance.ClearSelection();
         yield return Seconds(0.5f);
         Shot("02_modernlab_start");
@@ -455,6 +459,8 @@ public static class SmokeTest
         Check(GM.State == GameState.GameOver && GM.Data.lives == 0, "5 losses → Game Over");
         yield return Seconds(0.6f);
         Shot("15_gameover");
+        yield return WaitScene(SceneKind.MainMenu, 15);
+        Check(GM.State == GameState.MainMenu, "GameOver automatically returns to menu");
         GM.StartNewGame();
         yield return WaitScene(SceneKind.ModernLab, 60);
         Check(GM.Data.lives == 5 && GM.State == GameState.Playing, "Restart Game → lives back to 5, playing");

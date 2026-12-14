@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 輸入定義（單一來源）。以 Xbox 手把為預設配置，另外附上鍵盤滑鼠備援方便沒有手把時測試。
+/// 輸入定義（單一來源）。以標準 Gamepad 的按鍵位置綁定，另外附上鍵盤滑鼠備援方便沒有手把時測試。
 /// 編輯器選單 Tools/D-Day/Export GameInput.inputactions 可以把這份定義輸出成 .inputactions 資產。
 /// </summary>
 public static class GameInput
@@ -20,12 +20,12 @@ public static class GameInput
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { _asset = null; }
 
-    /// <summary>目前有連線手把時提示用 A，否則提示鍵盤 E。</summary>
+    /// <summary>用右側四鍵的位置提示玩家，兼容 PS4 與 Xbox 配置。</summary>
     public static bool UsingGamepad => Gamepad.all.Count > 0;
-    public static string InteractLabel => Gamepad.all.Count > 0 ? "A" : "E";
-    public static string ConfirmLabel => Gamepad.all.Count > 0 ? "A" : "Enter";
-    public static string CancelLabel => Gamepad.all.Count > 0 ? "B" : "Backspace";
-    public static string PhotoLabel => Gamepad.all.Count > 0 ? "Y" : "Tab";
+    public static string InteractLabel => "下方藍鍵／M2 或 E";
+    public static string ConfirmLabel => "下方藍鍵／M2 或 Enter";
+    public static string CancelLabel => "右方紅鍵／M1 或 Backspace";
+    public static string PhotoLabel => "上方綠鍵或 Tab";
 
     public static InputActionAsset Build()
     {
@@ -43,16 +43,18 @@ public static class GameInput
         Look.AddBinding("<Mouse>/delta");
 
         Sprint = p.AddAction("Sprint", InputActionType.Button);
-        Sprint.AddBinding("<Gamepad>/rightShoulder");
+        Sprint.AddBinding("<Gamepad>/leftShoulder");
+        Sprint.AddBinding("<Gamepad>/leftTrigger");
         Sprint.AddBinding("<Keyboard>/leftShift");
 
         Jump = p.AddAction("Jump", InputActionType.Button);
-        Jump.AddBinding("<Gamepad>/leftShoulder");
+        Jump.AddBinding("<Gamepad>/rightShoulder");
         Jump.AddBinding("<Keyboard>/space");
 
         // 蹲下：按住（B 在遊戲中沒有其他用途；介面裡的 B 是「返回」，兩者在不同的輸入模式）
         Crouch = p.AddAction("Crouch", InputActionType.Button);
         Crouch.AddBinding("<Gamepad>/buttonEast");
+        Crouch.AddBinding("<Gamepad>/rightTrigger");
         Crouch.AddBinding("<Keyboard>/leftCtrl");
         Crouch.AddBinding("<Keyboard>/c");
 
@@ -92,7 +94,7 @@ public static class GameInput
         UIPoint = u.AddAction("Point", InputActionType.PassThrough, expectedControlLayout: "Vector2");
         UIPoint.AddBinding("<Mouse>/position");
 
-        // 題目畫面的捲動 / 縮放：右搖桿捲動、LB 縮小、RB 放大（鍵盤：PageUp/PageDown 與方向，- / = 縮放）
+        // 題目畫面的捲動 / 縮放：右搖桿捲動、R1 縮小、L1 放大（鍵盤：PageUp/PageDown 與方向，- / = 縮放）
         UIScroll = u.AddAction("Scroll", InputActionType.Value, expectedControlLayout: "Vector2");
         UIScroll.AddBinding("<Gamepad>/rightStick");
         UIScroll.AddCompositeBinding("2DVector")
@@ -100,11 +102,11 @@ public static class GameInput
             .With("Left", "<Keyboard>/home").With("Right", "<Keyboard>/end");
 
         UIZoomOut = u.AddAction("ZoomOut", InputActionType.Button);
-        UIZoomOut.AddBinding("<Gamepad>/leftShoulder");
+        UIZoomOut.AddBinding("<Gamepad>/rightShoulder");
         UIZoomOut.AddBinding("<Keyboard>/minus");
 
         UIZoomIn = u.AddAction("ZoomIn", InputActionType.Button);
-        UIZoomIn.AddBinding("<Gamepad>/rightShoulder");
+        UIZoomIn.AddBinding("<Gamepad>/leftShoulder");
         UIZoomIn.AddBinding("<Keyboard>/equals");
 
         // 切換「右搖桿要捲動哪一塊」：程式碼 / 題目（按下右搖桿）
@@ -130,11 +132,11 @@ public static class GameInput
         PzCancel.AddBinding("<Keyboard>/escape");
 
         PzRotateLeft = z.AddAction("RotateLeft", InputActionType.Button);
-        PzRotateLeft.AddBinding("<Gamepad>/leftShoulder");
+        PzRotateLeft.AddBinding("<Gamepad>/rightShoulder");
         PzRotateLeft.AddBinding("<Keyboard>/q");
 
         PzRotateRight = z.AddAction("RotateRight", InputActionType.Button);
-        PzRotateRight.AddBinding("<Gamepad>/rightShoulder");
+        PzRotateRight.AddBinding("<Gamepad>/leftShoulder");
         PzRotateRight.AddBinding("<Keyboard>/e");
 
         return a;
@@ -164,7 +166,7 @@ public static class GameInput
             case InputMode.UI: a.FindActionMap("UI").Enable(); break;
             case InputMode.Puzzle: a.FindActionMap("Puzzle").Enable(); break;
         }
-        Pause.Enable(); // 暫停鍵（Start）在任何模式都要能讀
+        Pause.Enable(); // 暫停鍵（OPTIONS）在任何模式都要能讀
     }
 }
 

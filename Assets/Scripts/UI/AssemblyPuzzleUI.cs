@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 中央控制電腦的組合語言解謎介面（全程手把操作）：
 ///   左搖桿 / 方向鍵：切換選項　A：選擇答案（游標自動移到「確認」）　A（在確認上）：提交　B：離開電腦
-///   LB / RB：縮小 / 放大文字　右搖桿：上下左右捲動　按下右搖桿：切換捲動目標（程式碼 ⇄ 題目）
+///   R1 / L1：縮小 / 放大文字　右搖桿：上下左右捲動　按下右搖桿：切換捲動目標（程式碼 ⇄ 題目）
 /// 程式碼區與題目區都是可捲動的視窗，所以長程式（第五題）放大後也看得到全部。
 /// 答錯 → 生命 -1，可重新作答；答對 → 修復一個系統模組並解鎖下一題。
 /// </summary>
@@ -204,7 +204,7 @@ public class AssemblyPuzzleUI : MonoBehaviour
         // 下方：可捲動的題目區
         qPaneBg = UIFactory.Panel(root.transform, "QuestionPane", PaneIdle);
         UIFactory.Place(qPaneBg.rectTransform, new Vector2(0, 0), new Vector2(1, 1), Vector2.zero, Vector2.zero, new Vector2(0, 0));
-        qPaneBg.rectTransform.offsetMin = new Vector2(960, 70);
+        qPaneBg.rectTransform.offsetMin = new Vector2(960, 162);
         qPaneBg.rectTransform.offsetMax = new Vector2(-40, -168);
 
         qScroll = MakeScroll(qPaneBg.transform, "QScroll", false, out var content);
@@ -257,7 +257,7 @@ public class AssemblyPuzzleUI : MonoBehaviour
         subText = UIFactory.Label(root.transform, "Hint", "", 22, new Color(0.6f, 0.75f, 0.9f), TextAnchor.MiddleLeft);
         UIFactory.Place(subText.rectTransform, new Vector2(0, 0), new Vector2(1, 0), Vector2.zero, Vector2.zero, new Vector2(0, 0));
         subText.rectTransform.offsetMin = new Vector2(960, 12);
-        subText.rectTransform.offsetMax = new Vector2(-40, 66);
+        subText.rectTransform.offsetMax = new Vector2(-40, 158);
 
         // 左上方：目前捲動目標 / 縮放比例
         paneLabel = UIFactory.Label(root.transform, "PaneLabel", "", 22, UIFactory.Cyan, TextAnchor.MiddleRight, true);
@@ -421,10 +421,10 @@ public class AssemblyPuzzleUI : MonoBehaviour
         codePaneBg.color = scrollTargetIsCode ? PaneActive : PaneIdle;
         qPaneBg.color = scrollTargetIsCode ? PaneIdle : PaneActive;
         paneLabel.text = "ZOOM " + Mathf.RoundToInt(zoom * 100f) + "%   SCROLL: " + (scrollTargetIsCode ? "CODE" : "QUESTION");
-        string scroll = GameInput.UsingGamepad ? "右搖桿" : "PageUp/Down";
-        string toggle = GameInput.UsingGamepad ? "按下右搖桿" : "Tab";
-        string zoomKeys = GameInput.UsingGamepad ? "LB/RB" : "- / =";
-        subText.text = GameInput.ConfirmLabel + "：選擇/確認   " + GameInput.CancelLabel + "：離開   " + zoomKeys + "：縮放   " + scroll + "：捲動（" + toggle + " 切換程式碼/題目）";
+        subText.text = "手把　左搖桿／十字鍵選項　下方藍鍵／M2 確認　右方紅鍵／M1 離開\n"
+                     + "　　　R1 縮小、L1 放大　右搖桿捲動，按下右搖桿切換區域\n"
+                     + "鍵盤　方向鍵選項　Enter 確認　Backspace 離開　−／＝ 縮放\n"
+                     + "　　　PageUp／PageDown 上下捲動　Home／End 左右捲動　Tab 切換區域";
     }
 
     // ───────────── 顯示 ─────────────
